@@ -1,0 +1,27 @@
+{
+  "name": "El Impostor - Juego de Fiesta",
+  "short_name": "El Impostor",
+  "description": "Juego de fiesta pass-the-phone para descubrir al impostor",
+  "start_url": "./el-impostor.html",
+  "display": "standalone",
+  "background_color": "#0a0e27",
+  "theme_color": "#33ffcc",
+  "orientation": "portrait",
+  "scope": "./",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "categories": ["games", "entertainment"],
+  "lang": "es"
+}

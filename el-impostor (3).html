@@ -1,0 +1,1167 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>El Impostor - Juego de Fiesta</title>
+    
+    <!-- PWA Meta Tags -->
+    <meta name="description" content="Juego de fiesta pass-the-phone para descubrir al impostor">
+    <meta name="theme-color" content="#33ffcc">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="El Impostor">
+    
+    <!-- PWA Manifest -->
+    <link rel="manifest" href="manifest.json">
+    
+    <!-- Icons -->
+    <link rel="icon" type="image/svg+xml" href="icon.svg">
+    <link rel="apple-touch-icon" href="icon-512.png">
+    
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-primary: #0a0e27;
+            --bg-secondary: #151b3d;
+            --bg-card: #1a2145;
+            --accent-1: #ff3366;
+            --accent-2: #33ffcc;
+            --accent-3: #ffaa33;
+            --text-primary: #ffffff;
+            --text-secondary: #a0aec0;
+            --border-color: rgba(51, 255, 204, 0.2);
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: 
+                radial-gradient(circle at 20% 30%, rgba(255, 51, 102, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 80% 70%, rgba(51, 255, 204, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 50% 50%, rgba(255, 170, 51, 0.05) 0%, transparent 50%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 20px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding: 40px 20px;
+            position: relative;
+        }
+
+        .logo {
+            font-family: 'Space Mono', monospace;
+            font-size: 3.5rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--accent-1), var(--accent-2));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: -2px;
+            animation: glow 3s ease-in-out infinite;
+        }
+
+        @keyframes glow {
+            0%, 100% { filter: drop-shadow(0 0 20px rgba(255, 51, 102, 0.3)); }
+            50% { filter: drop-shadow(0 0 40px rgba(51, 255, 204, 0.5)); }
+        }
+
+        .subtitle {
+            color: var(--text-secondary);
+            font-size: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+        }
+
+        .screen {
+            display: none;
+            animation: fadeIn 0.4s ease;
+        }
+
+        .screen.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .card {
+            background: var(--bg-card);
+            border: 2px solid var(--border-color);
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+            transition: all 0.3s ease;
+        }
+
+        .card:hover {
+            border-color: var(--accent-2);
+            box-shadow: 0 15px 50px rgba(51, 255, 204, 0.2);
+            transform: translateY(-2px);
+        }
+
+        .card-title {
+            font-size: 1.5rem;
+            font-weight: 800;
+            margin-bottom: 20px;
+            color: var(--accent-2);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, var(--accent-1), #d91e50);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            box-shadow: 0 5px 20px rgba(255, 51, 102, 0.3);
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 30px rgba(255, 51, 102, 0.5);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, var(--accent-2), #29d9a8);
+            box-shadow: 0 5px 20px rgba(51, 255, 204, 0.3);
+        }
+
+        .btn-secondary:hover {
+            box-shadow: 0 8px 30px rgba(51, 255, 204, 0.5);
+        }
+
+        .btn-tertiary {
+            background: var(--bg-secondary);
+            border: 2px solid var(--border-color);
+            box-shadow: none;
+        }
+
+        .btn-tertiary:hover {
+            border-color: var(--accent-3);
+            box-shadow: 0 5px 20px rgba(255, 170, 51, 0.3);
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #ff3366, #cc0033);
+        }
+
+        .btn-block {
+            width: 100%;
+            margin-bottom: 15px;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: var(--text-secondary);
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 0.85rem;
+            letter-spacing: 1px;
+        }
+
+        .input-group input,
+        .input-group select {
+            width: 100%;
+            padding: 15px;
+            background: var(--bg-secondary);
+            border: 2px solid var(--border-color);
+            border-radius: 10px;
+            color: var(--text-primary);
+            font-size: 1rem;
+            font-family: 'Outfit', sans-serif;
+            transition: all 0.3s ease;
+        }
+
+        .input-group input:focus,
+        .input-group select:focus {
+            outline: none;
+            border-color: var(--accent-2);
+            box-shadow: 0 0 0 3px rgba(51, 255, 204, 0.1);
+        }
+
+        .category-list {
+            margin-top: 20px;
+        }
+
+        .category-item {
+            background: var(--bg-secondary);
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 15px;
+            border: 2px solid transparent;
+            transition: all 0.3s ease;
+        }
+
+        .category-item:hover {
+            border-color: var(--accent-2);
+        }
+
+        .category-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .category-name {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--accent-2);
+        }
+
+        .category-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn-small {
+            padding: 8px 15px;
+            font-size: 0.85rem;
+        }
+
+        .word-pair {
+            display: grid;
+            grid-template-columns: 1fr auto;
+            gap: 10px;
+            align-items: center;
+            padding: 12px;
+            background: var(--bg-card);
+            border-radius: 8px;
+            margin-bottom: 8px;
+        }
+
+        .word-label {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            margin-bottom: 4px;
+        }
+
+        .word-value {
+            color: var(--text-primary);
+            font-weight: 600;
+        }
+
+        .role-card {
+            background: var(--bg-card);
+            border: 3px solid;
+            border-radius: 20px;
+            padding: 60px 40px;
+            text-align: center;
+            min-height: 400px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .role-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+            animation: rotate 20s linear infinite;
+        }
+
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .role-card.civilian {
+            border-color: var(--accent-2);
+            box-shadow: 0 0 60px rgba(51, 255, 204, 0.3);
+        }
+
+        .role-card.impostor {
+            border-color: var(--accent-1);
+            box-shadow: 0 0 60px rgba(255, 51, 102, 0.3);
+        }
+
+        .player-number {
+            font-size: 1.2rem;
+            color: var(--text-secondary);
+            margin-bottom: 20px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .role-title {
+            font-family: 'Space Mono', monospace;
+            font-size: 3rem;
+            font-weight: 700;
+            margin-bottom: 30px;
+            text-transform: uppercase;
+            position: relative;
+            z-index: 1;
+        }
+
+        .secret-word {
+            font-size: 2.5rem;
+            font-weight: 800;
+            margin: 30px 0;
+            padding: 30px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            position: relative;
+            z-index: 1;
+        }
+
+        .impostor-message {
+            font-size: 1.3rem;
+            color: var(--accent-1);
+            font-weight: 600;
+            position: relative;
+            z-index: 1;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .back-button {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            z-index: 100;
+            padding: 12px 20px;
+            background: var(--bg-card);
+            border: 2px solid var(--border-color);
+            border-radius: 10px;
+            color: var(--text-primary);
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .back-button:hover {
+            border-color: var(--accent-2);
+            box-shadow: 0 5px 20px rgba(51, 255, 204, 0.3);
+            transform: translateY(-2px);
+        }
+
+        .nav-buttons {
+            display: flex;
+            gap: 15px;
+            margin-top: 30px;
+        }
+
+        .nav-buttons .btn {
+            flex: 1;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .stat-card {
+            background: var(--bg-secondary);
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+            border: 2px solid var(--border-color);
+        }
+
+        .stat-value {
+            font-size: 2.5rem;
+            font-weight: 800;
+            color: var(--accent-2);
+            font-family: 'Space Mono', monospace;
+        }
+
+        .stat-label {
+            color: var(--text-secondary);
+            margin-top: 5px;
+            text-transform: uppercase;
+            font-size: 0.85rem;
+            letter-spacing: 1px;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--text-secondary);
+        }
+
+        .empty-state-icon {
+            font-size: 4rem;
+            margin-bottom: 20px;
+            opacity: 0.3;
+        }
+
+        @media (max-width: 768px) {
+            .logo {
+                font-size: 2.5rem;
+            }
+
+            .role-title {
+                font-size: 2rem;
+            }
+
+            .secret-word {
+                font-size: 1.8rem;
+            }
+
+            .word-pair {
+                grid-template-columns: 1fr;
+            }
+
+            .nav-buttons {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="logo">El Impostor</div>
+            <div class="subtitle">Juego de Fiesta</div>
+        </div>
+
+        <!-- Pantalla Principal -->
+        <div id="mainScreen" class="screen active">
+            <div class="card">
+                <button class="btn btn-block" onclick="showScreen('setupScreen')">🎮 Nueva Partida</button>
+                <button class="btn btn-secondary btn-block" onclick="showScreen('libraryScreen')">📚 Gestionar Biblioteca</button>
+            </div>
+        </div>
+
+        <!-- Pantalla de Biblioteca -->
+        <div id="libraryScreen" class="screen">
+            <button class="back-button" onclick="showScreen('mainScreen')">⬅️ Volver</button>
+            
+            <div class="card">
+                <div class="card-title">📚 Biblioteca de Categorías</div>
+                
+                <div class="input-group">
+                    <label>Nueva Categoría</label>
+                    <input type="text" id="newCategoryName" placeholder="Ej: Animales, Profesiones..." onkeypress="if(event.key === 'Enter') addCategory()">
+                </div>
+                <button class="btn btn-secondary btn-block" onclick="addCategory()">➕ Crear Categoría</button>
+                
+                <div id="categoryList" class="category-list"></div>
+                
+                <button class="btn btn-danger btn-block" style="margin-top: 30px; opacity: 0.7;" onclick="resetStorage()">🔄 Resetear Datos (borrar todo)</button>
+            </div>
+        </div>
+
+        <!-- Pantalla de Edición de Categoría -->
+        <div id="editCategoryScreen" class="screen">
+            <button class="back-button" onclick="cancelEditCategory()">⬅️ Volver</button>
+            
+            <div class="card">
+                <div class="card-title">✏️ Editar Categoría: <span id="editCategoryTitle"></span></div>
+                
+                <div class="input-group">
+                    <label>Nombre de la Categoría</label>
+                    <input type="text" id="editCategoryName">
+                </div>
+
+                <div class="card-title" style="margin-top: 30px;">Palabras Secretas</div>
+                
+                <div class="input-group">
+                    <label>Palabra Secreta</label>
+                    <input type="text" id="newCivilWord" placeholder="Ej: Perro, Médico, Playa..." onkeypress="if(event.key === 'Enter') addWord()">
+                </div>
+                
+                <button class="btn btn-secondary btn-block" onclick="addWord()">➕ Agregar Palabra</button>
+                
+                <div id="wordPairList" style="margin-top: 20px;"></div>
+            </div>
+            
+            <div class="nav-buttons">
+                <button class="btn" onclick="saveCategory()" style="width: 100%;">💾 Guardar Cambios</button>
+            </div>
+        </div>
+
+        <!-- Pantalla de Configuración -->
+        <div id="setupScreen" class="screen">
+            <button class="back-button" onclick="showScreen('mainScreen')">⬅️ Volver</button>
+            
+            <div class="card">
+                <div class="card-title">⚙️ Configuración de Partida</div>
+                
+                <div class="input-group">
+                    <label>Categoría</label>
+                    <select id="categorySelect">
+                        <option value="">Selecciona una categoría...</option>
+                    </select>
+                </div>
+                
+                <div class="input-group">
+                    <label>Número de Jugadores</label>
+                    <input type="number" id="playerCount" min="3" max="20" value="5">
+                </div>
+                
+                <div class="input-group">
+                    <label>Número de Impostores</label>
+                    <input type="number" id="impostorCount" min="1" max="5" value="1">
+                </div>
+                
+                <button class="btn btn-block" onclick="startGame()">🚀 Iniciar Juego</button>
+            </div>
+        </div>
+
+        <!-- Pantalla de Juego -->
+        <div id="gameScreen" class="screen">
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-value" id="currentPlayerNum">1</div>
+                    <div class="stat-label">Jugador Actual</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="totalPlayers">5</div>
+                    <div class="stat-label">Total Jugadores</div>
+                </div>
+            </div>
+
+            <div id="passPhoneCard" class="card" style="text-align: center;">
+                <div class="card-title">📱 Pasa el Teléfono</div>
+                <p style="font-size: 1.2rem; margin: 20px 0; color: var(--text-secondary);">
+                    Entrega el dispositivo al <strong style="color: var(--accent-2);">Jugador <span id="nextPlayerNum">1</span></strong>
+                </p>
+                <button class="btn btn-block" onclick="revealRole()">👁️ Revelar Rol</button>
+            </div>
+
+            <div id="roleRevealCard" class="hidden">
+                <div id="roleCard" class="role-card"></div>
+                <button class="btn btn-block" style="margin-top: 20px;" onclick="confirmAndNext()">✓ Confirmar y Continuar</button>
+            </div>
+
+            <div id="gameFinishedCard" class="card hidden" style="text-align: center;">
+                <div class="card-title">🎉 ¡Todos los Roles Asignados!</div>
+                <p style="font-size: 1.2rem; margin: 20px 0; color: var(--text-secondary);">
+                    El juego puede comenzar. ¡Que empiece la discusión!
+                </p>
+                <div class="nav-buttons">
+                    <button class="btn btn-tertiary" onclick="showScreen('mainScreen')">🏠 Menú Principal</button>
+                    <button class="btn" onclick="startGame()">🔄 Nueva Partida</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Sistema de almacenamiento
+        class GameStorage {
+            static STORAGE_KEY = 'elImpostorData';
+
+            static getDefaultData() {
+                return {
+                    categories: [
+                        {
+                            id: 'default-1',
+                            name: 'Animales',
+                            words: [
+                                'Perro',
+                                'León',
+                                'Águila',
+                                'Delfín',
+                                'Elefante'
+                            ]
+                        },
+                        {
+                            id: 'default-2',
+                            name: 'Profesiones',
+                            words: [
+                                'Médico',
+                                'Profesor',
+                                'Chef',
+                                'Piloto',
+                                'Arquitecto'
+                            ]
+                        },
+                        {
+                            id: 'default-3',
+                            name: 'Lugares',
+                            words: [
+                                'Playa',
+                                'Montaña',
+                                'Biblioteca',
+                                'Hospital',
+                                'Restaurante'
+                            ]
+                        }
+                    ]
+                };
+            }
+
+            static loadData() {
+                const stored = localStorage.getItem(this.STORAGE_KEY);
+                if (!stored) {
+                    const defaultData = this.getDefaultData();
+                    this.saveData(defaultData);
+                    return defaultData;
+                }
+                
+                let data = JSON.parse(stored);
+                
+                // Migración: convertir wordPairs antiguo a words
+                if (data.categories) {
+                    data.categories = data.categories.map(cat => {
+                        // Si tiene wordPairs (formato antiguo), convertir a words
+                        if (cat.wordPairs && !cat.words) {
+                            return {
+                                ...cat,
+                                words: cat.wordPairs.map(pair => pair.civilian),
+                                wordPairs: undefined
+                            };
+                        }
+                        // Si no tiene words, inicializar como array vacío
+                        if (!cat.words) {
+                            return {
+                                ...cat,
+                                words: []
+                            };
+                        }
+                        // Asegurar que words sea un array
+                        if (!Array.isArray(cat.words)) {
+                            return {
+                                ...cat,
+                                words: []
+                            };
+                        }
+                        return cat;
+                    });
+                    
+                    // Guardar datos migrados
+                    this.saveData(data);
+                }
+                
+                return data;
+            }
+
+            static saveData(data) {
+                localStorage.setItem(this.STORAGE_KEY, JSON.stringify(data));
+            }
+        }
+
+        // Estado del juego
+        let gameData = GameStorage.loadData();
+        let currentGame = null;
+        let editingCategoryId = null;
+        let editingWords = [];
+
+        // Navegación entre pantallas
+        function showScreen(screenId) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById(screenId).classList.add('active');
+            
+            if (screenId === 'libraryScreen') renderCategoryList();
+            if (screenId === 'setupScreen') loadCategorySelect();
+        }
+
+        // GESTIÓN DE BIBLIOTECA
+        function renderCategoryList() {
+            const container = document.getElementById('categoryList');
+            
+            console.log('📋 Rendering category list. Total categories:', gameData.categories.length);
+            
+            if (gameData.categories.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">📭</div>
+                        <p>No hay categorías. ¡Crea tu primera categoría!</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            container.innerHTML = gameData.categories.map(cat => `
+                <div class="category-item">
+                    <div class="category-header">
+                        <div class="category-name">${cat.name}</div>
+                        <div class="category-actions">
+                            <button class="btn btn-small btn-tertiary edit-cat-btn" data-categoryid="${cat.id}">✏️ Editar</button>
+                            <button class="btn btn-small btn-danger delete-cat-btn" data-categoryid="${cat.id}">🗑️ Borrar</button>
+                        </div>
+                    </div>
+                    <div style="color: var(--text-secondary); font-size: 0.9rem;">
+                        ${cat.words ? cat.words.length : 0} palabra(s) secreta(s)
+                    </div>
+                </div>
+            `).join('');
+            
+            console.log('✅ Category list rendered with', gameData.categories.length, 'categories');
+            
+            // Verificar que los botones se crearon correctamente
+            const deleteButtons = document.querySelectorAll('.delete-cat-btn');
+            console.log('🔍 Found', deleteButtons.length, 'delete buttons in DOM');
+            deleteButtons.forEach((btn, i) => {
+                console.log(`  Button ${i}:`, btn.className, 'data-categoryid:', btn.getAttribute('data-categoryid'));
+            });
+        }
+        
+        function addCategory() {
+            const name = document.getElementById('newCategoryName').value.trim();
+            if (!name) {
+                alert('Por favor, ingresa un nombre para la categoría');
+                return;
+            }
+
+            const newCategory = {
+                id: 'cat-' + Date.now(),
+                name: name,
+                words: [] // Array vacío garantizado
+            };
+
+            console.log('Creating new category:', newCategory);
+            gameData.categories.push(newCategory);
+            GameStorage.saveData(gameData);
+            document.getElementById('newCategoryName').value = '';
+            renderCategoryList();
+        }
+
+        function editCategory(categoryId) {
+            editingCategoryId = categoryId;
+            const category = gameData.categories.find(c => c.id === categoryId);
+            
+            if (!category) {
+                console.error('Category not found:', categoryId);
+                return;
+            }
+            
+            // Asegurar que words existe y es un array
+            if (!category.words || !Array.isArray(category.words)) {
+                category.words = [];
+                GameStorage.saveData(gameData);
+            }
+            
+            document.getElementById('editCategoryTitle').textContent = category.name;
+            document.getElementById('editCategoryName').value = category.name;
+            editingWords = [...category.words];
+            
+            console.log('Editing category:', category);
+            console.log('Editing words:', editingWords);
+            
+            renderWordList();
+            showScreen('editCategoryScreen');
+        }
+
+        function deleteCategory(categoryId) {
+            console.log('=== DELETE CATEGORY DEBUG ===');
+            console.log('categoryId received:', categoryId, 'Type:', typeof categoryId);
+            console.log('Current categories:', gameData.categories);
+            console.log('Category IDs in array:', gameData.categories.map(c => ({id: c.id, type: typeof c.id})));
+            
+            const beforeCount = gameData.categories.length;
+            
+            // Convertir ambos a string para comparación segura
+            gameData.categories = gameData.categories.filter(c => {
+                const match = String(c.id) !== String(categoryId);
+                console.log(`Comparing ${c.id} with ${categoryId}: keep=${match}`);
+                return match;
+            });
+            
+            const afterCount = gameData.categories.length;
+            
+            console.log('Categories before:', beforeCount, 'after:', afterCount);
+            
+            if (beforeCount === afterCount) {
+                console.error('WARNING: No category was deleted! ID not found.');
+                alert('Error: No se pudo eliminar la categoría. Revisa la consola.');
+                return;
+            }
+            
+            GameStorage.saveData(gameData);
+            renderCategoryList();
+            
+            console.log('✅ Category deleted successfully and list re-rendered');
+        }
+
+        function resetStorage() {
+            console.log('Resetting storage...');
+            localStorage.removeItem(GameStorage.STORAGE_KEY);
+            gameData = GameStorage.loadData();
+            renderCategoryList();
+            console.log('✅ Storage reset successfully');
+        }
+
+        function renderWordList() {
+            const container = document.getElementById('wordPairList');
+            
+            if (editingWords.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">📝</div>
+                        <p>No hay palabras. ¡Agrega la primera!</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            container.innerHTML = editingWords.map((word, index) => `
+                <div class="word-pair">
+                    <div>
+                        <div class="word-label">Palabra Secreta</div>
+                        <div class="word-value">${word}</div>
+                    </div>
+                    <button class="btn btn-small btn-danger remove-word-btn" data-wordindex="${index}">🗑️</button>
+                </div>
+            `).join('');
+        }
+
+        function addWord() {
+            const word = document.getElementById('newCivilWord').value.trim();
+            
+            if (!word) {
+                alert('Por favor, escribe una palabra');
+                return;
+            }
+            
+            editingWords.push(word);
+            document.getElementById('newCivilWord').value = '';
+            renderWordList();
+        }
+
+        function removeWord(index) {
+            editingWords.splice(index, 1);
+            renderWordList();
+        }
+
+        function saveCategory() {
+            const newName = document.getElementById('editCategoryName').value.trim();
+            
+            if (!newName) {
+                alert('El nombre de la categoría no puede estar vacío');
+                return;
+            }
+            
+            if (editingWords.length === 0) {
+                alert('Debes agregar al menos una palabra');
+                return;
+            }
+            
+            const category = gameData.categories.find(c => c.id === editingCategoryId);
+            if (category) {
+                category.name = newName;
+                category.words = [...editingWords];
+                GameStorage.saveData(gameData);
+                console.log('Categoría guardada:', category);
+            }
+            
+            // Resetear estado
+            editingCategoryId = null;
+            editingWords = [];
+            
+            // Volver a biblioteca
+            showScreen('libraryScreen');
+        }
+
+        function cancelEditCategory() {
+            editingCategoryId = null;
+            editingWords = [];
+            showScreen('libraryScreen');
+        }
+
+        // CONFIGURACIÓN Y JUEGO
+        function loadCategorySelect() {
+            const select = document.getElementById('categorySelect');
+            select.innerHTML = '<option value="">Selecciona una categoría...</option>' +
+                gameData.categories.map(cat => 
+                    `<option value="${cat.id}">${cat.name}</option>`
+                ).join('');
+        }
+
+        function startGame() {
+            console.log('startGame called');
+            const categoryId = document.getElementById('categorySelect').value;
+            const playerCount = parseInt(document.getElementById('playerCount').value);
+            const impostorCount = parseInt(document.getElementById('impostorCount').value);
+            
+            console.log('Category ID:', categoryId);
+            console.log('Players:', playerCount, 'Impostors:', impostorCount);
+            
+            if (!categoryId) {
+                alert('Por favor, selecciona una categoría');
+                return;
+            }
+            
+            if (isNaN(playerCount) || playerCount < 3 || playerCount > 20) {
+                alert('El número de jugadores debe estar entre 3 y 20');
+                return;
+            }
+            
+            if (isNaN(impostorCount) || impostorCount < 1 || impostorCount >= playerCount) {
+                alert('El número de impostores debe ser menor al de jugadores');
+                return;
+            }
+            
+            const category = gameData.categories.find(c => c.id === categoryId);
+            console.log('Found category:', category);
+            
+            if (!category || !category.words || category.words.length === 0) {
+                alert('La categoría seleccionada no tiene palabras');
+                return;
+            }
+            
+            // Seleccionar palabra aleatoria
+            const secretWord = category.words[Math.floor(Math.random() * category.words.length)];
+            console.log('Secret word:', secretWord);
+            
+            // Crear roles
+            const roles = Array(playerCount).fill('civilian');
+            const impostorIndices = [];
+            
+            while (impostorIndices.length < impostorCount) {
+                const randomIndex = Math.floor(Math.random() * playerCount);
+                if (!impostorIndices.includes(randomIndex)) {
+                    impostorIndices.push(randomIndex);
+                    roles[randomIndex] = 'impostor';
+                }
+            }
+            
+            currentGame = {
+                playerCount,
+                impostorCount,
+                roles,
+                secretWord: secretWord,
+                currentPlayer: 0
+            };
+            
+            console.log('Game started:', currentGame);
+            document.getElementById('totalPlayers').textContent = playerCount;
+            showScreen('gameScreen');
+            prepareNextPlayer();
+        }
+
+        function prepareNextPlayer() {
+            document.getElementById('passPhoneCard').classList.remove('hidden');
+            document.getElementById('roleRevealCard').classList.add('hidden');
+            document.getElementById('gameFinishedCard').classList.add('hidden');
+            
+            const playerNum = currentGame.currentPlayer + 1;
+            document.getElementById('currentPlayerNum').textContent = playerNum;
+            document.getElementById('nextPlayerNum').textContent = playerNum;
+        }
+
+        function revealRole() {
+            const role = currentGame.roles[currentGame.currentPlayer];
+            const roleCard = document.getElementById('roleCard');
+            
+            const playerNum = currentGame.currentPlayer + 1;
+            
+            if (role === 'civilian') {
+                roleCard.className = 'role-card civilian';
+                roleCard.innerHTML = `
+                    <div class="player-number">Jugador ${playerNum}</div>
+                    <div class="role-title" style="color: var(--accent-2);">CIVIL</div>
+                    <div class="secret-word">${currentGame.secretWord}</div>
+                    <div style="color: var(--text-secondary); margin-top: 20px;">Esta es tu palabra secreta</div>
+                `;
+            } else {
+                roleCard.className = 'role-card impostor';
+                roleCard.innerHTML = `
+                    <div class="player-number">Jugador ${playerNum}</div>
+                    <div class="role-title" style="color: var(--accent-1);">IMPOSTOR</div>
+                    <div class="impostor-message">¡Eres el impostor!</div>
+                    <div style="color: var(--text-secondary); margin-top: 30px; font-size: 1.1rem;">
+                        No tienes palabra secreta.<br>
+                        Los demás jugadores sí tienen una.
+                    </div>
+                `;
+            }
+            
+            document.getElementById('passPhoneCard').classList.add('hidden');
+            document.getElementById('roleRevealCard').classList.remove('hidden');
+        }
+
+        function confirmAndNext() {
+            currentGame.currentPlayer++;
+            
+            if (currentGame.currentPlayer >= currentGame.playerCount) {
+                document.getElementById('roleRevealCard').classList.add('hidden');
+                document.getElementById('gameFinishedCard').classList.remove('hidden');
+            } else {
+                prepareNextPlayer();
+            }
+        }
+
+        // Event delegation para los botones (el script está al final del body, el DOM está listo)
+        console.log('Setting up event delegation...');
+        document.addEventListener('click', function(e) {
+            console.log('Click detected on:', e.target);
+            console.log('Target classes:', e.target.className);
+            console.log('Target parent:', e.target.parentElement);
+            
+            // Buscar el botón en el target o en sus padres
+            let target = e.target;
+            
+            // Editar categoría
+            let editBtn = target.closest('.edit-cat-btn');
+            if (editBtn) {
+                const catId = editBtn.getAttribute('data-categoryid');
+                console.log('✅ Edit button clicked for category:', catId);
+                editCategory(catId);
+                return;
+            }
+            
+            // Borrar categoría
+            let deleteBtn = target.closest('.delete-cat-btn');
+            if (deleteBtn) {
+                const catId = deleteBtn.getAttribute('data-categoryid');
+                console.log('✅ Delete button clicked for category:', catId);
+                console.log('Button element:', deleteBtn);
+                console.log('Button classes:', deleteBtn.className);
+                deleteCategory(catId);
+                return;
+            }
+            
+            // Borrar palabra
+            let removeBtn = target.closest('.remove-word-btn');
+            if (removeBtn) {
+                const index = parseInt(removeBtn.getAttribute('data-wordindex'));
+                console.log('✅ Remove word button clicked for index:', index);
+                removeWord(index);
+                return;
+            }
+            
+            console.log('❌ Click was not on any recognized button');
+        });
+        
+        // Inicializar
+        console.log('Initializing category list...');
+        renderCategoryList();
+        
+        // ========================================
+        // PWA - Service Worker Registration
+        // ========================================
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('./service-worker.js')
+                    .then(registration => {
+                        console.log('✅ Service Worker registered successfully:', registration.scope);
+                    })
+                    .catch(error => {
+                        console.log('❌ Service Worker registration failed:', error);
+                    });
+            });
+        }
+        
+        // PWA - Install Prompt
+        let deferredPrompt;
+        window.addEventListener('beforeinstallprompt', (e) => {
+            // Prevent the mini-infobar from appearing on mobile
+            e.preventDefault();
+            // Stash the event so it can be triggered later
+            deferredPrompt = e;
+            
+            // Show install banner
+            showInstallBanner();
+        });
+        
+        function showInstallBanner() {
+            // Create install banner
+            const banner = document.createElement('div');
+            banner.id = 'install-banner';
+            banner.innerHTML = `
+                <div style="position: fixed; bottom: 20px; left: 20px; right: 20px; background: linear-gradient(135deg, var(--accent-1), var(--accent-2)); padding: 20px; border-radius: 15px; box-shadow: 0 10px 40px rgba(0,0,0,0.5); z-index: 1000; display: flex; justify-content: space-between; align-items: center; gap: 15px;">
+                    <div>
+                        <div style="font-weight: 700; font-size: 1.1rem; margin-bottom: 5px;">📱 Instalar App</div>
+                        <div style="font-size: 0.9rem; opacity: 0.9;">Instala El Impostor en tu dispositivo</div>
+                    </div>
+                    <div style="display: flex; gap: 10px;">
+                        <button onclick="dismissInstallBanner()" style="background: rgba(255,255,255,0.3); border: none; padding: 10px 15px; border-radius: 8px; color: white; font-weight: 600; cursor: pointer;">Ahora no</button>
+                        <button onclick="installApp()" style="background: white; border: none; padding: 10px 20px; border-radius: 8px; color: var(--accent-1); font-weight: 700; cursor: pointer;">Instalar</button>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(banner);
+        }
+        
+        window.installApp = async function() {
+            if (!deferredPrompt) return;
+            
+            // Show the install prompt
+            deferredPrompt.prompt();
+            
+            // Wait for the user to respond to the prompt
+            const { outcome } = await deferredPrompt.userChoice;
+            console.log(`User response to install prompt: ${outcome}`);
+            
+            // Clear the deferredPrompt
+            deferredPrompt = null;
+            
+            // Remove banner
+            dismissInstallBanner();
+        };
+        
+        window.dismissInstallBanner = function() {
+            const banner = document.getElementById('install-banner');
+            if (banner) banner.remove();
+        };
+        
+        // Track if app was successfully installed
+        window.addEventListener('appinstalled', () => {
+            console.log('✅ PWA was installed successfully');
+            dismissInstallBanner();
+        });
+    </script>
+</body>
+</html>

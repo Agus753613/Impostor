@@ -1,0 +1,41 @@
+<svg width="512" height="512" viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">
+  <!-- Background -->
+  <rect width="512" height="512" fill="#0a0e27"/>
+  
+  <!-- Gradient background effect -->
+  <defs>
+    <radialGradient id="bg-gradient" cx="50%" cy="50%">
+      <stop offset="0%" style="stop-color:#ff3366;stop-opacity:0.15"/>
+      <stop offset="50%" style="stop-color:#33ffcc;stop-opacity:0.1"/>
+      <stop offset="100%" style="stop-color:#0a0e27;stop-opacity:0"/>
+    </radialGradient>
+  </defs>
+  <circle cx="256" cy="256" r="256" fill="url(#bg-gradient)"/>
+  
+  <!-- Main icon - Question mark for mystery -->
+  <g>
+    <!-- Outer circle -->
+    <circle cx="256" cy="256" r="180" fill="none" stroke="#33ffcc" stroke-width="8" opacity="0.3"/>
+    
+    <!-- Question mark -->
+    <path d="M 256 140 
+             Q 300 140, 300 180
+             Q 300 210, 270 225
+             L 256 235
+             L 256 260" 
+          fill="none" stroke="#33ffcc" stroke-width="24" stroke-linecap="round"/>
+    
+    <!-- Dot of question mark -->
+    <circle cx="256" cy="300" r="12" fill="#33ffcc"/>
+    
+    <!-- Impostor mask effect - small accent -->
+    <ellipse cx="230" cy="200" rx="8" ry="12" fill="#ff3366" opacity="0.8"/>
+    <ellipse cx="282" cy="200" rx="8" ry="12" fill="#ff3366" opacity="0.8"/>
+  </g>
+  
+  <!-- Title text -->
+  <text x="256" y="400" font-family="monospace" font-size="48" font-weight="bold" 
+        fill="#33ffcc" text-anchor="middle" letter-spacing="-2">
+    IMPOSTOR
+  </text>
+</svg>
